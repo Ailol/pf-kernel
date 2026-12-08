@@ -1,0 +1,111 @@
+[Σ · ≡]
+
+xss base {
+    version = 0.1
+    frontend = ".pl"
+    target = cpu
+    deny = [html, dom, css, javascript, cuda]
+
+    upstream {
+        nvg     = source("https://github.com/memononen/nanovg", "ce3bf745eb2d2dbc14a50bf2446783f691ac4353")
+        xc      = source("https://github.com/styluslabs/nanovgXC", "5ffcd85e7c3d2680d6b157e525c5114079614fb5")
+        svg     = source("https://github.com/memononen/nanosvg", "239e102ec2c691f2902e20ace2ed36ee4a35cfe6")
+        wgpu    = source("https://github.com/gfx-rs/wgpu-native", "418b61e84a87cfb3230f11f89ec7230b43dd6f8d")
+        license = preserve
+    }
+
+    kernel {
+        a'bit   = ".os/.0/f'kernel[software'layer'to'use'it]/a'bit"
+        b'it    = ".os/.0/f'kernel[software'layer'to'use'it]/b'it"
+        c'tickz = ".os/.0/f'kernel[software'layer'to'use'it]/c'tickz"
+        d'faze' = ".os/.0/f'kernel[software'layer'to'use'it]/d'faze'"
+        fenobit = logical_state
+        phenobit = visual_state
+        pfazebit = transition(before, after)
+    }
+
+    spektrum {
+        photon = #AD9BC9
+        pico   = #658CBB
+        nano   = #D8B675
+        mikro  = #A4C5DF
+        milli  = #D17D56
+        ground = #080B13
+        hue = scale
+        phase(f_hz,t_s,offset_rad) = modulo(2*pi*f_hz*t_s+offset_rad,2*pi)
+        phiery = phase
+        fiery(power_w,reference_w) = 1-exp(-max(0,power_w)/reference_w)
+        energy_mj = 1000*integral(power_w,dt_s)
+        reference_w > 0
+        power_w = measured_or_explicit_simulation
+        unknown_power = unavailable
+    }
+
+    circuitry {
+        gates = [nand,xor,and,or,not]
+        connect = output_to_input
+        inputs = bit
+        graph = directed_acyclic
+        validate = [known_gate,known_port,single_driver,complete_inputs,acyclic,bounded_graph]
+        event = input_change
+        infer = topological_order(affected_gates)
+        retain = unchanged_outputs
+        propagate = changed_outputs
+        observe = read_only
+        produce = explicit_authorization_after_validation
+    }
+
+    projection {
+        path = nvg
+        thin_path = xc
+        import_geometry = svg
+        framebuffer = xc.software
+        optional_gpu = wgpu
+        geometry = [move,line,bezier,arc,fill,stroke]
+        gate_color = nano
+        wire_color = pico
+        composition_color = mikro
+        event_color = photon
+        energy_color = milli
+        phase_animation = display_time_not_physical_speed
+        svg_import = geometry_only
+    }
+
+    wat {
+        (module
+          (func $inference (param $gate i32) (param $a i32) (param $b i32) (result i32)
+            (if (i32.or (i32.gt_u (local.get $a) (i32.const 1))
+                        (i32.gt_u (local.get $b) (i32.const 1)))
+              (then (return (i32.const -1))))
+            (if (i32.eq (local.get $gate) (i32.const 0))
+              (then (return (i32.xor (i32.and (local.get $a) (local.get $b)) (i32.const 1)))))
+            (if (i32.eq (local.get $gate) (i32.const 1))
+              (then (return (i32.xor (local.get $a) (local.get $b)))))
+            (if (i32.eq (local.get $gate) (i32.const 2))
+              (then (return (i32.and (local.get $a) (local.get $b)))))
+            (if (i32.eq (local.get $gate) (i32.const 3))
+              (then (return (i32.or (local.get $a) (local.get $b)))))
+            (if (i32.eq (local.get $gate) (i32.const 4))
+              (then (return (i32.xor (local.get $a) (i32.const 1)))))
+            (i32.const -1))
+          (func $transition (param $retained i32) (param $incoming i32) (result i32)
+            (if (i32.or (i32.gt_u (local.get $retained) (i32.const 1))
+                        (i32.gt_u (local.get $incoming) (i32.const 1)))
+              (then (return (i32.const -1))))
+            (i32.xor (local.get $retained) (local.get $incoming)))
+          (export "inference" (func $inference))
+          (export "transition" (func $transition)))
+    }
+
+    admission {
+        gate_opcode = [nand:0,xor:1,and:2,or:3,not:4]
+        not_second_input = 0
+        rejected = -1
+        transition_0 = retain
+        transition_1 = propagate
+        invalid = reject_without_commit
+        renderer = no_execution_authority
+        upstream_state = pinned_references
+        realization = specification
+    }
+}
